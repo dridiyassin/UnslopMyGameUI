@@ -3,9 +3,10 @@
 A [Claude Code](https://claude.com/claude-code) skill that deslops a game's UI screens: Unity uGUI prefabs such as a
 shop ledger, save and load slots, settings, pause and main menu, the HUD, tooltips or any new panel.
 
-It applies one pattern: fewer words, pictures and cards in justified grids on darker shelves, marks drawn in ink on
-living paper, bold presets, only the actions that work, windows that fit. Each change is built by an idempotent
-in-place installer, with PlayMode tests and before/after captures.
+It applies one pattern: fewer words, pictures and cards in justified grids on darker shelves, marks drawn in the
+game's own style (paper and ink was the first game's), bold presets of the project's own font, only the actions
+that work, windows that fit. Each change is built by an idempotent in-place installer, with
+PlayMode tests and before/after captures.
 
 ## Install
 
@@ -42,7 +43,7 @@ Ask in plain words ("deslop the inventory screen", "this panel looks crowded, cl
 ```
 plugins/umgui/skills/umgui/
   SKILL.md                     the workflow, the pattern and the gotchas
-  references/building-blocks.md  installer skeleton, card and shelf recipe, bold presets, ink marks, tests, captures
+  references/building-blocks.md  installer skeleton, card and shelf recipe, bold presets, drawn marks, tests, captures
   scripts/                     editor snippets and helpers (replace the __PLACEHOLDERS__ before running)
 ```
 

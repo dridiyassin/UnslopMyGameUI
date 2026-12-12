@@ -10,7 +10,7 @@
     {
       "name": "umgui",
       "source": "./plugins/umgui",
-      "description": "Deslop a game's UI screens: fewer words, pictures and cards in justified grids on darker shelves, marks drawn in ink on living paper, bold presets, only the actions that work, windows that fit.",
+      "description": "Deslop a game's UI screens: fewer words, pictures and cards in justified grids on darker shelves, marks drawn in the game's own style, bold presets, only the actions that work, windows that fit.",
       "version": "1.0.0",
       "author": {
         "name": "Yassine Dridi"

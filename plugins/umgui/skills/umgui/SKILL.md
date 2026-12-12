@@ -1,6 +1,6 @@
 ---
 name: umgui
-description: Deslop a game screen (Unity uGUI prefabs such as the Master's Ledger, save and load slots, settings, pause and main menu, the cat panel, the HUD, tooltips or any new panel) the way this project's owner wants it - fewer words, pictures and cards in justified grids on darker shelves, marks drawn in ink on living paper, bold presets, only the actions that work, windows that fit - built by an idempotent in-place installer with PlayMode tests and before/after captures. Use it whenever the user asks to deslop, unslop, declutter, clean up, polish, restyle, simplify or redesign any game UI screen, panel, window, menu or prefab, says a screen looks crowded, wordy, sloppy, generic or AI-made, or hands over a screen "to see how you do it", even if the word deslop never comes up. In a game project, prefer it over the generic web unslop and design-taste skills.
+description: Deslop a game screen (Unity uGUI prefabs such as the Master's Ledger, save and load slots, settings, pause and main menu, the cat panel, the HUD, tooltips or any new panel) the way this project's owner wants it - fewer words, pictures and cards in justified grids on darker shelves, marks drawn in the game's own style, bold presets, only the actions that work, windows that fit - built by an idempotent in-place installer with PlayMode tests and before/after captures. Use it whenever the user asks to deslop, unslop, declutter, clean up, polish, restyle, simplify or redesign any game UI screen, panel, window, menu or prefab, says a screen looks crowded, wordy, sloppy, generic or AI-made, or hands over a screen "to see how you do it", even if the word deslop never comes up. In a game project, prefer it over the generic web unslop and design-taste skills.
 ---
 
 # Deslopping a game screen
@@ -8,7 +8,8 @@ description: Deslop a game screen (Unity uGUI prefabs such as the Master's Ledge
 The owner of this project (Unity) calls crowded, wordy, chip-and-plate UI "slop".
 Over the HUD (doc sections 66, 75), the polish pass (71), the Master's Ledger (76-77) and the save slots (78) they
 asked for the same things every time: fewer words, bigger important buttons, pictures over text, detail on demand,
-and a paper-and-ink medieval feel. They expect you to apply that pattern on your own when handed a screen, show
+and a look drawn in the game's own style (paper and ink, on the medieval game the examples below come from). They
+expect you to apply that pattern on your own when handed a screen, show
 before/after screenshots, then iterate on short visual notes. The save slots (section 78) were done this way as a
 test, unprompted, and passed: treat that screen as the worked example
 (`Assets/<Game>/SCRIPTS/Editor/UI/SaveSlotsInstaller.cs`, `UI/SaveSlotView.cs`, `Tests/PlayMode/SaveSlotsTests.cs`).
@@ -125,35 +126,48 @@ conversion, update the installer for fresh builds and apply the same values once
   the frame.
 - Show only the actions that work: hide a button that would do nothing instead of greying it out; fade a card that
   cannot be used here (alpha about 0.55). Mark the current one (a gold frame drawn small, "Playing" on its picture).
-- A window is as tall as what it holds (`LayoutHeightFitter`), with no empty parchment.
+- A window is as tall as what it holds (`LayoutHeightFitter`), with no empty background.
 - Floating HUD text has no plate; the HUD font's underlay keeps it readable.
 
 ### Pictures over text
 
 Prefer a picture to a line of stats: tiles show the item's model (ledger icon renders), save slots show a picture of
-the workshop the save took. When there is no picture yet, show a faint ink mark on the wood, not an empty box.
+the workshop the save took. When there is no picture yet, show a faint mark on the backdrop (in the example, an ink
+mark on dark wood), not an empty box.
 
-### Look: paper and ink, not chips
+### Look: the game's own style, not chips
 
-- Paper feels alive: procedural mottle, stains and wear, never flat colour, and it can carry meaning (the ledger's
-  paper is dirtier for older ages).
-- Marks on paper are drawn in ink: a hand-drawn ring for a choice, filled with an ink wash when current, a light wash
-  and a small grow on hover so it reads as clickable, faint and crossed out with pen strokes when locked. Damaged
-  things are crossed out in red ink. Icons are drawn with the same pen (the waste bin).
-- Metal coins, gold chips or flat plates on paper read as slop.
-- Controls on paper are ink too (sections 79-80, `SettingsPageInstaller`, `CatPageInstaller`): a switch is a box
-  drawn in ink with a tick in it, a short list of choices is written out with the chosen word circled, a long list
-  keeps its dropdown on a pen line, keys sit in pen boxes, a habit is a picture faded and crossed out when off, a name
-  is typed on a pen line where the title was.
+Use the look the project already has and carry these ideas into it. Paper and ink is only the example here: it fit a
+medieval game. A game with another style (a dark sci-fi HUD, say) keeps its own style.
+
+- Surfaces feel alive, never flat colour, and they can carry meaning. Example: procedural paper with mottle, stains
+  and wear, the ledger's paper dirtier for older ages.
+- Marks are drawn in the game's style, not stuck on as chips: a ring for a choice, filled when it is the current one,
+  a light fill and a small grow on hover so it reads as clickable, faint and crossed out when locked. Damaged things
+  are crossed out in red. Icons are drawn the same way. Example: hand-drawn ink rings, ink washes and pen strokes on
+  paper, a waste bin in a few pen lines.
+- Anything that doesn't belong to the game's style reads as slop. Example: metal coins, gold chips or flat plates on
+  paper.
+- Controls follow the same style. Example (sections 79-80, `SettingsPageInstaller`, `CatPageInstaller`): a switch is
+  a box drawn in ink with a tick in it, a short list of choices is written out with the chosen word circled, a long
+  list keeps its dropdown on a pen line, keys sit in pen boxes, a habit is a picture faded and crossed out when off, a
+  name is typed on a pen line where the title was.
 
 ### Type
 
-- MedievalSharp only, sentence case, no forced capitals, no em dashes, icons in `M_IconInk`.
+- The project's current font only: the font asset the screen's texts already use (the prefab dump shows it) and TMP
+  Settings' default font asset. Don't bring in a new one.
+- If that font is the engine's default (TextMeshPro's `LiberationSans SDF`, or the built-in `LegacyRuntime` / `Arial`
+  for legacy Text), deslop with it anyway and ask the user whether they want to change it to a font that fits the
+  game. Change the font only if they say so.
+- Sentence case, no forced capitals, no em dashes, icons tinted like the text next to them (`M_IconInk` in the
+  example).
 - One weight by default. Bold only where it carries the screen (names, prices, actions, numerals), and only through
-  the heavier presets `MedievalSharp-Regular SDF - Bold` and `- Bold Shadow` (`<Game>FontSetup.EnsureBoldMaterials`,
-  `_FaceDilate` 0.22), never TMP's Bold style: a polish test forbids it. Light words on dark cards take the
-  drop-shadow preset. On a dark card use light ink (0.95, 0.915, 0.85) and soft ink (0.78, 0.74, 0.67); on parchment
-  the skin's paper inks.
+  heavier presets of the project's font, `<Font> SDF - Bold` and `- Bold Shadow` (`<Game>FontSetup.EnsureBoldMaterials`
+  in the example: a copy of the font's material with `_FaceDilate` 0.22, the shadow one with an underlay), never TMP's
+  Bold style: a polish test forbids it. Light words on dark cards take the drop-shadow preset. On a dark card use a
+  light text colour (0.95, 0.915, 0.85) and a soft one (0.78, 0.74, 0.67); on a light surface (parchment, in the
+  example) the skin's own text colours.
 
 ## Gotchas that cost time before
 

@@ -31,7 +31,7 @@ All paths under `Assets/<Game>/`.
 | Rect, paint, layout helpers | `SCRIPTS/Editor/UI/UiKit.cs` |
 | TMP label helper | `SCRIPTS/Editor/TmpLabels.cs` (`TmpLabels.Ui`) |
 | Procedural paper, wood and ink textures | `SCRIPTS/Editor/UI/LedgerPaperTextures.cs`, files in `UI/Paper/` |
-| Bold presets | `SCRIPTS/Editor/UI/<Game>FontSetup.cs`, files `FONTS/MedievalSharp-Regular SDF - Bold.mat` and `- Bold Shadow.mat` |
+| Bold presets | `SCRIPTS/Editor/UI/<Game>FontSetup.cs`, files `FONTS/<Font> SDF - Bold.mat` and `- Bold Shadow.mat` (`<Font>`: the project's current font) |
 | Justified card grid | `SCRIPTS/UI/Ledger/JustifiedGrid.cs` |
 | Window height from its layout group | `SCRIPTS/UI/LayoutHeightFitter.cs` |
 | Money with the coin mark | `UiFormat.Money(amount)` |
@@ -239,11 +239,13 @@ presets there (`LedgerTilesInstaller.BoldWords`); a new preset needs the same. N
 fails on it.
 
 Inks on a dark card: light (0.95, 0.915, 0.85), soft (0.78, 0.74, 0.67), damaged red (0.96, 0.56, 0.46), gold
-(0.98, 0.8, 0.42). On parchment use the skin's paper inks. Sentence case everywhere, no capitals forced by style.
+(0.98, 0.8, 0.42). On a light surface (parchment, in the example) use the skin's own text colours. Sentence case
+everywhere, no capitals forced by style.
 
 ## 6. A mark drawn in ink
 
-Marks (rings, washes, scratches, the waste bin) are textures made in code by `LedgerPaperTextures`. To add one:
+In the example the marks are ink on paper. In another game draw them in its own style, the same way. Marks (rings,
+washes, scratches, the waste bin) are textures made in code by `LedgerPaperTextures`. To add one:
 
 1. A path constant: `public const string InkBin = Folder + "/T_InkBin.png";`
 2. A line in `Ensure()`: `made += Make(InkBin, 128, 128, BinPixels, true);` (`true`: mipmaps, for a mark drawn much
@@ -388,7 +390,7 @@ What the checks cover, one test per idea, named as a sentence
 - Words: the exact strings ("Empty slot", "Play the tutorial"); `StringAssert.DoesNotContain("money", ...)`; no
   "Quest" text on a card; money via `UiFormat.Money`.
 - Bold: `Assert.AreSame(<preset material>, text.fontSharedMaterial)`, loading the preset by path
-  (`FONTS/MedievalSharp-Regular SDF - Bold.mat`).
+  (`FONTS/<Font> SDF - Bold.mat`).
 - Only the actions that work: buttons `activeSelf` false where they would do nothing, the fade alpha, the current
   one's frame and mark, `Panel.firstSelected`.
 - Each state from the made-up data, in each mode the screen opens in.
