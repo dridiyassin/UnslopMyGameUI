@@ -1,11 +1,11 @@
-// Lists the prefabs under __FOLDER__ that nest __PREFAB__ and the overrides they keep inside it (transform position, rotation and
-// scale left out). An override on a child you restyle masks your in-place edit in that menu. Replace __PREFAB__, __FOLDER__ (e.g. Assets/UI/Prefabs) and
+// Lists the UI prefabs that nest __PREFAB__ and the overrides they keep inside it (transform position, rotation and
+// scale left out). An override on a child you restyle masks your in-place edit in that menu. Replace __GAME__ (the game's folder under Assets), __PREFAB__ and
 // __OUT__, then run with: unity command eval_file --file <absolute path of this copy>
-// Scenes are not searched: grep the prefab's GUID (from its .meta) in the project's *.unity scenes if a scene may
+// Scenes are not searched: grep the prefab's GUID (from its .meta) in Assets/<Game>/LEVELS/*.unity if a scene may
 // hold an instance of it directly.
 var target = "__PREFAB__";
 var sb = new System.Text.StringBuilder();
-foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:Prefab", new[] { "__FOLDER__" })) {
+foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/__GAME__/UI/Prefabs" })) {
   var path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
   if (path == target) continue;
   var root = UnityEditor.PrefabUtility.LoadPrefabContents(path);

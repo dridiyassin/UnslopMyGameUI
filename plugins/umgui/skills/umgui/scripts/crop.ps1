@@ -1,6 +1,6 @@
 # Crops a region of a capture and scales it, to look at details:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File crop.ps1 <src.png> <dst.png> <x> <y> <w> <h> <scale>
-# Coordinates are in the source image's pixels, from the top left.
+# Coordinates are in the source image's pixels (the captures are 3840 x 2160).
 param([string]$src, [string]$dst, [int]$x, [int]$y, [int]$w, [int]$h, [int]$scale)
 Add-Type -AssemblyName System.Drawing
 $img = [System.Drawing.Bitmap]::FromFile($src)

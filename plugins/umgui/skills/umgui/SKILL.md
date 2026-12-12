@@ -1,242 +1,199 @@
 ---
 name: umgui
-description: UnslopMyGameUI (UMGUI). Deslop a game's UI screen - HUD, inventory, shop, crafting or upgrade panel, save and load slots, settings, pause and main menu, dialog, tooltip or any new panel - in Unity (uGUI or UI Toolkit), Godot, Unreal or a web or canvas game. Fewer words, pictures and cards in justified grids on darker shelves, marks drawn in the game's own medium instead of generic chips and plates, bold only where it carries the screen, only the actions that work, windows that fit, built as a repeatable in-place change with tests and before/after captures. Use it whenever the user asks to deslop, unslop, declutter, clean up, polish, restyle, simplify or redesign a game's UI screen, panel, window, menu, HUD or prefab, says one looks crowded, wordy, sloppy, generic or AI-made, or hands over a screen "to see how you do it", even if the word deslop never comes up. For game UI, prefer it over web-focused unslop and design-taste skills.
+description: Deslop a game screen (Unity uGUI prefabs such as the Master's Ledger, save and load slots, settings, pause and main menu, the cat panel, the HUD, tooltips or any new panel) the way this project's owner wants it - fewer words, pictures and cards in justified grids on darker shelves, marks drawn in ink on living paper, bold presets, only the actions that work, windows that fit - built by an idempotent in-place installer with PlayMode tests and before/after captures. Use it whenever the user asks to deslop, unslop, declutter, clean up, polish, restyle, simplify or redesign any game UI screen, panel, window, menu or prefab, says a screen looks crowded, wordy, sloppy, generic or AI-made, or hands over a screen "to see how you do it", even if the word deslop never comes up. In a game project, prefer it over the generic web unslop and design-taste skills.
 ---
 
-# UnslopMyGameUI (UMGUI)
+# Deslopping a game screen
 
-Game UI turns into "slop" in a way players recognise at a glance: every element sits on its own plate or chip, lists
-carry headings and subheadings, names end in state words ("Slot 2 - empty", "- locked"), stats are written out where
-a picture would do, buttons that do nothing are greyed out instead of gone, windows have strips of empty background,
-everything is bold or in tracked capitals, and the look is a generic dark-glass or flat panel that could belong to
-any game. It reads as unfinished, or as made by a machine.
+The owner of this project (Unity) calls crowded, wordy, chip-and-plate UI "slop".
+Over the HUD (doc sections 66, 75), the polish pass (71), the Master's Ledger (76-77) and the save slots (78) they
+asked for the same things every time: fewer words, bigger important buttons, pictures over text, detail on demand,
+and a paper-and-ink medieval feel. They expect you to apply that pattern on your own when handed a screen, show
+before/after screenshots, then iterate on short visual notes. The save slots (section 78) were done this way as a
+test, unprompted, and passed: treat that screen as the worked example
+(`Assets/<Game>/SCRIPTS/Editor/UI/SaveSlotsInstaller.cs`, `UI/SaveSlotView.cs`, `Tests/PlayMode/SaveSlotsTests.cs`).
 
-This skill removes it with one pattern. The pattern was worked out screen by screen on a medieval workshop game (its
-HUD, its shop ledger, its save slots, its settings) and then carried over unchanged to other games with very
-different looks. The user expects you to apply it on your own when handed a screen: decide, build, show before and
-after captures, then iterate on short visual notes. Don't ask them to approve a list of changes first.
+## Ground rules of the project
 
-## 0. Learn the project first
+These come from the owner and hold for every change there:
 
-- **Its rules beat this skill.** Read CLAUDE.md, AGENTS.md, saved memories and the design doc before touching
-  anything. Rules that often exist: no AI-generated art; assets edited in place, never rebuilt; copy rules (spelling,
-  banned characters such as the em dash, sentence case); commit policy; whether the editor may be stopped or driven.
-- **How its UI is built.** Prefabs or scenes edited by hand, prefabs built by editor scripts, UI laid out at runtime
-  in code, UXML and USS, Godot scenes and themes, UMG widgets, HTML and CSS. Make the change the way the project
-  makes UI. When the UI is authored assets that people edit (prefabs, scenes, widgets), change them in place through
-  an idempotent editor tool (step 3). When it is built in code, change the code.
-- **Its restylers.** Skin appliers, theme passes, polish scripts, global style sheets, a "build all UI" menu:
-  anything that runs over the screen after you and could undo your look. Grep the screen's object and component
-  names in editor and tool code, and in the tests, now.
-- **Its medium.** Ask what the UI would be made of if it existed in the game's world (lens 4 below). If the game
-  already has a strong, deliberate theme (a dark sci-fi HUD, say), keep it: the word, layout, picture and type rules
-  transfer unchanged to any theme. The medium is the game's own, never this skill's.
-- **Its tests.** The test framework, how to run it from the shell, and how a screenshot can be captured.
-
-When the project says nothing, these defaults hold:
-
-- No AI-generated art. Textures and marks are made in code (`assets/unity/Editor/MarkTextures.cs` is one
-  generator) or come from the team's own art.
-- Never overwrite-rebuild an asset other people edit. Switch old parts off instead of deleting them.
-- Tunables live in serialized fields or data assets (ScriptableObjects, Resources, theme files), with tooltips.
-- Don't commit unless asked. Don't stop Play mode, close a scene or restart the editor without asking.
-- Don't fan out parallel subagents for this without asking: screen work is sequential and burns the session limit.
+- No AI-generated art. Textures are made in code (see `LedgerPaperTextures`); atlas sprites are the owner's.
+- Prefabs are the owner's and teammates' to edit: change them in place through an installer, never by an
+  overwrite-rebuild. Tunables live in serialized fields or ScriptableObjects (GameConfig, UiSkin).
+- Never write the em dash character anywhere (code, copy, docs): use " - ", a colon or a comma.
+- Do not commit unless asked, and never add a Co-Authored-By or Claude line to a commit.
+- The editor may be left in Play mode. Ask before stopping it. Drive Unity with the `unity` CLI (`eval_file` with an
+  absolute path, `recompile` + `recompile_status`, `run_tests` + `test_status`). Never run two Unity jobs at once, and
+  do not edit `.cs` files while a test run is going (Unity would recompile under it).
+- Don't fan out parallel subagents on this project without asking: it has hit the owner's session limit before.
 
 ## The workflow
 
-Keep a task list with these steps. Do not show the user a half-finished screen: verify and look at your own
+Keep a task list with these steps. Do not show the owner a half-finished screen: verify and look at your own
 captures first.
 
 ### 1. Study the screen as it is
 
-- Read the screen's panel and view scripts, find what opens it (main menu, pause menu, a station in the world), and
-  which assets nest it. Check that the nesting assets keep no overrides inside it (Unity:
-  `scripts/unity/prefab_overrides.cs`); if they do, your in-place edits may be masked there.
-- Dump the screen's tree (Unity: `scripts/unity/dump_prefab_tree.cs`) so you know every child, sprite, colour, font
-  and layout value.
-- Find what else touches it (the restylers above) and which tests reference it. Those tests will need updating too.
-- Take a "before" capture. Write the screen's new test class first, with a capture test fed made-up data that covers
-  every state the screen can show (full, empty, damaged, locked, current, affordable, not affordable...). Never show
-  or touch the player's real saves or settings.
+- Read the panel and view scripts, find who opens the screen (MainMenu, PauseMenu, a station), and which prefabs nest
+  it. Check that the nesting prefabs carry no overrides inside it (`scripts/prefab_overrides.cs`); if they do, your
+  in-place edits may be masked there.
+- Dump the prefab tree (`scripts/dump_prefab_tree.cs`) so you know every child, sprite, colour and font material.
+- Find what else touches it: grep the prefab's and its components' names in `Assets/<Game>/SCRIPTS/Editor/UI`
+  (`UiSkinApplier`, `UiPolishInstaller` and its `QuietRowPrefabs` / `SlotColors`, `HudDeslopInstaller`,
+  `LedgerTilesInstaller`, `UiPrefabBuilder`) and in `Tests/PlayMode`. Those tests will need updating too.
+- Take a "before" capture. Write the new test class first with a capture test (template in
+  `references/building-blocks.md`), run it, and look at the shot. Show the screen with made-up data that covers
+  every state (full, damaged, empty, locked, in play...), never the player's real files.
 
 ### 2. Diagnose with the five lenses
 
-Go through the pattern below and write down every piece of slop and what replaces it, before changing anything.
-Each line must become a concrete change. The worked example, a save and load window:
-
-| Slop | What replaced it |
-| --- | --- |
-| A subheading under the window title | Cut: the title and the cards already say it |
-| "Slot 2 - empty", "- damaged", "- playing" after names | The picture says it: a faint mark in an empty frame, a red pen cross, "Playing" on the picture's corner |
-| The word "money" before an amount | The game's currency mark |
-| A current-quest line on every slot | Cut: nobody picks a save by its quest |
-| Rows of text (name, date, playtime) | Cards with a picture of the game world, taken when it saved |
-| A greyed-out Load on an empty slot | Hidden |
-| A wordy "Delete" button | A small danger button with a bin drawn in the game's medium |
-| A third of the window empty background | The window is as tall as its cards |
+Go through the pattern below and write down every piece of slop and what replaces it before touching anything. In
+section 78 that list was: a subheading nobody needs; "- empty", "- damaged", "- playing" after names; the word
+"money"; a quest line; rows of text instead of pictures; greyed-out buttons that do nothing; a wordy "Delete"; a third
+of the window empty parchment. Each became a concrete change. Don't ask the owner to approve the list: they expect
+you to decide, build it and show the result.
 
 ### 3. Build it
 
-- **Runtime code.** Add new fields as optional and keep the old layout working when they are empty
-  (`public bool IsCard => picture != null;`). Give the panel an entry point that shows any data
-  (`panel.Show(infos, activeSlot, shots)`) so tests can feed it made-up states. New tunables get tooltips.
-- **One tool per change.** For authored UI, an editor tool (Unity: an "installer", skeleton in
-  `references/unity-ugui.md`) that:
-  - edits the asset in place (never deletes and rebuilds it),
-  - switches old parts off instead of deleting them, so other people's references still resolve,
-  - restyles a part once, keyed on something the restyle adds, so later hand edits survive,
-  - settles every run only the values nobody tunes by hand (a grid's cell size),
-  - logs only what it changed, as sentences, so a second run says "nothing left to do",
-  - is hooked into the project's "build all UI" step after the restylers, so it has the last word.
-  For UI built in code, the code is the tool: same rules in spirit.
-- **Teach, don't fight.** When a restyler would undo your look, give it a keep-rule (a list of kept font materials,
-  "an image on this sprite keeps its tint", "skip views that are cards") instead of re-applying your values after it
-  every run.
-- **Textures** come from a generator in code that can remake a file in place and keep its asset ID, so every
-  reference survives a redraw.
+- **Runtime code.** Add new fields as optional and keep the old layout working when they are null (section 78:
+  `SaveSlotView.IsCard => picture != null`). Give the panel an entry point that shows any data
+  (`SaveSlotsPanel.Show(infos, activeSlot, shots)`) so tests can feed it made-up states. New tunables go on GameConfig
+  or the screen's component, with tooltips.
+- **One installer per section** in `Assets/<Game>/SCRIPTS/Editor/UI/<What>Installer.cs`, menu
+  `Tools/<Game>/UI/<What> (Section N)`, `Install()` + `Convert(root, log)`. It edits the prefab in place with
+  `PrefabUtility.LoadPrefabContents`, switches old parts off instead of deleting them, restyles a template once
+  (keyed on something the restyle adds, so later hand edits survive), and logs only what it changed so a second run
+  says "nothing left to do". Hook it at the end of `UiPrefabBuilder.BuildAll`. Skeleton and recipes:
+  `references/building-blocks.md`.
+- **Teach, don't fight.** When the skin applier or the section 71 polish would undo your look, give them a keep-rule
+  (`UiSkin.keptFontMaterials`, "a plate on the plate sprite keeps its tint", `SlotColors` skipping cards) instead of
+  re-applying your values after them every run.
+- **Textures** come from a generator in `LedgerPaperTextures` (add a path constant, a `...Pixels` function and a
+  `Make` line in `Ensure`); `Remake(path)` regenerates one in place and keeps its GUID.
 
 ### 4. Verify
 
-1. Compile with no errors (Unity: recompile and wait for it to finish).
-2. Run the tool twice (Unity: `scripts/unity/install_twice.cs`): the first run lists the changes, the second must say
+1. `unity command recompile`, then poll `recompile_status` until it reports completed with no errors.
+2. Run the installer twice (`scripts/install_twice.cs`): the first run lists the changes, the second must say
    "nothing left to do".
-3. Run every restyler that touches the screen on a loaded copy (Unity: `scripts/unity/restyle_dry_run.cs`): nothing
-   may differ. Then run them for real: version control must show no asset changed but yours.
-4. When a size is in question, measure the layout with the screen switched on (Unity:
-   `scripts/unity/measure_layout.cs`).
-5. Run your tests and every suite that touches the screen (Unity: `scripts/unity/run_playmode_tests.sh`, in the
-   background).
-6. Look at the "after" captures yourself, crop to check details (`scripts/crop.ps1` or `scripts/crop.py`), and fix
-   what looks off: unequal card widths, ornaments over content, text clipped or wrapping, an empty strip, a window
-   that grew, a small object that reads as an empty slot. Rerun.
+3. Skin dry run on the prefab (`scripts/skin_dry_run.cs`): it must report no differing lines. Then run
+   `UiPolishInstaller.Install()`, `HudDeslopInstaller.Install()` and `LedgerTilesInstaller.Install()`: they should have
+   nothing to change on your prefab (the polish always reports "column plate" counts on PauseMenu and MainMenuCanvas;
+   that is its usual report). `git status` should then show no prefab changed but yours.
+4. If a size is in question, measure the layout with the panel switched on (`scripts/measure_layout.cs`).
+5. Run your tests and every suite that touches the screen (`scripts/run_playmode_tests.sh`, in the background).
+6. Look at the "after" captures yourself, crop to check details (`scripts/crop.ps1`), and fix what looks off:
+   unequal card widths, ornaments over content, text clipped or wrapping, an empty strip, a window that grew. Rerun.
 
-Parts already converted are not restyled again (the restyle-once key). When the design changes after the first
-conversion, update the tool for fresh builds and apply the new values once to the existing asset with a small
-script.
+Already converted parts will not be restyled again (the restyle-once key). When you change the design after the first
+conversion, update the installer for fresh builds and apply the same values once to the existing prefab with a small
+`eval_file` script.
 
-### 5. Report and iterate
+### 5. Report and record
 
-- Send the before shot and the after shots (Claude Code: `SendUserFile`, display "render"), with the states named in
-  the caption.
+- Send the before shot and the after shots with `SendUserFile` (display "render"), the states named in the caption.
 - In the closing message, group what changed under the five lenses: what was cut and why, what was added, and what
-  is not verified (a feature that would only show in a real save, say). Say whether anything is committed.
-- Record it where the project records changes (a design doc section, a changelog) with the real numbers, the tool's
-  menu path, and the test pass counts. Save a memory of any new rule the user taught you.
-- Then iterate. The user answers with short visual notes ("closer", "bolder, make it pop", "like written in ink",
+  is not verified (for example a feature that would only show in a real save). Say nothing is committed.
+- Append a doc section to the design doc: `## N. Title`, "Added <date>.", a paragraph on what the owner
+  asked or what was wrong, bold-lead bullets for each change with the real numbers, a **Tool** bullet (menu path,
+  idempotent, skin dry run clean) and a **Tests** bullet with pass counts.
+- Save a project memory for the section and add any new rule you learned to the `ui-deslop-pattern` memory.
+- Then iterate. The owner answers with short visual notes ("closer", "bolder and pops", "like written in ink",
   "scratched a little"). Read them as the pattern applied harder, not as literal pixel requests, and keep every
   earlier rule while you apply them.
 
-## The pattern: five lenses
+## The pattern
 
-### 1. Cut words, keep what is needed now
+### Cut words, keep what is needed now
 
-- Drop subtitles, captions over obvious things, explanations of settings, section headings ("Coin bags") and
-  suffixes that describe state ("- empty", "- playing"). Tabs, pictures, numbers and the look already say it.
-- Detail moves behind a hover card, a held key (Tab for details on a HUD) or one description line, never onto the
-  surface.
+- Drop subtitles, captions over obvious things, explanations of settings, section headings ("Coin bags") and suffixes
+  that describe state ("- empty", "- playing"). Tabs, pictures, numbers and the look already say it.
+- Detail moves behind a hover card (ledger), Tab (HUD) or the description line, never onto the surface.
 - Names on the surface are short; the picture carries the amount ("Mixed bag", not "Mixed Bag of 20"); the hover
   keeps the full name. Merge cards that talk about one thing.
-- Money is the game's currency mark next to the number, never the word "money" or "cost:".
-- A HUD shows only what the player needs this second. Everything else waits for a key.
+- Money is `UiFormat.Money(amount)` (the coin mark), never the word "money".
 
-### 2. Layout
+### Layout
 
-- Group with tabs instead of headed lists. The important buttons are big (tabs around 270 x 64 at 1080p, card
-  actions 46 to 50 tall with a bold label).
-- Items are cards: a plate with padding inside; the picture in a darker frame on a backdrop of its own; any amount in
-  the picture's corner with no chip (hidden when it is one); the name close under the picture; the action under that
-  on a tall bar.
-- Cards sit in a justified grid: one fixed width for every card, the leftover width shared between them, no empty
-  strip on the right (Unity: `assets/unity/JustifiedGrid.cs`).
-- A content area gets a shelf of its own, darker than the cards on it (a tint around 0.56, 0.5, 0.45 on a warm
-  plate), its list clipped inside the frame.
+- Group with tabs instead of headed lists. The important buttons are big (ledger tabs 270 x 64, card actions 46-50
+  tall with a bold label).
+- Items are cards: a `ui_button_brown` plate with padding inside; the picture in a `ui_slot_dark` frame on the
+  `T_SlotWood` dark-wood backdrop; any amount in the picture's corner with no chip; the name close under the picture;
+  the action under that on a tall bar. Cards sit in a `JustifiedGrid` (leftover width shared between them, no empty
+  strip on the right).
+- A content area gets a plate of its own darker than the cards on it (tint 0.56, 0.5, 0.45), its list clipped inside
+  the frame.
 - Show only the actions that work: hide a button that would do nothing instead of greying it out; fade a card that
-  cannot be used here (alpha about 0.55). Mark the current one (a frame drawn small, a word on its picture).
-- A window is as tall as what it holds, with no empty background (Unity: `assets/unity/LayoutHeightFitter.cs`).
-- Floating HUD text has no plate; an outline or soft shadow in the font keeps it readable.
+  cannot be used here (alpha about 0.55). Mark the current one (a gold frame drawn small, "Playing" on its picture).
+- A window is as tall as what it holds (`LayoutHeightFitter`), with no empty parchment.
+- Floating HUD text has no plate; the HUD font's underlay keeps it readable.
 
-### 3. Pictures over text
+### Pictures over text
 
-Prefer a picture to a line of stats: shop and inventory cards show the item itself (a render of its model or its
-icon), save slots show a picture of the game world taken when it saved, a key binding shows the key drawn as a key.
-When there is no picture yet, show a faint mark in the medium on the backdrop, not an empty box. Size a picture from
-the sprite's tight bounds, not its texture: icon renders often have wide transparent margins, and a small object
-then reads as an empty slot.
+Prefer a picture to a line of stats: tiles show the item's model (ledger icon renders), save slots show a picture of
+the workshop the save took. When there is no picture yet, show a faint ink mark on the wood, not an empty box.
 
-### 4. Look: the game's medium, not chips
+### Look: paper and ink, not chips
 
-First pick the medium: what the UI would be made of in the game's world. Some starting points:
+- Paper feels alive: procedural mottle, stains and wear, never flat colour, and it can carry meaning (the ledger's
+  paper is dirtier for older ages).
+- Marks on paper are drawn in ink: a hand-drawn ring for a choice, filled with an ink wash when current, a light wash
+  and a small grow on hover so it reads as clickable, faint and crossed out with pen strokes when locked. Damaged
+  things are crossed out in red ink. Icons are drawn with the same pen (the waste bin).
+- Metal coins, gold chips or flat plates on paper read as slop.
+- Controls on paper are ink too (sections 79-80, `SettingsPageInstaller`, `CatPageInstaller`): a switch is a box
+  drawn in ink with a tick in it, a short list of choices is written out with the chosen word circled, a long list
+  keeps its dropdown on a pen line, keys sit in pen boxes, a habit is a picture faded and crossed out when off, a name
+  is typed on a pen line where the title was.
 
-| Game | Surfaces | Marks |
-| --- | --- | --- |
-| Medieval, fantasy, crafting | Aged paper, vellum, dark wood | Ink rings, ink washes, pen crosses, wax seals |
-| Sci-fi, space | Smoked glass, brushed metal | Etched hairlines, corner brackets, scanline washes |
-| Underwater, industrial | Brass, wet steel, sonar glass | Gauge needles, phosphor rings, grease-pencil marks |
-| Cozy farm, life sim | Wood, linen, kraft paper | Stitches, chalk, stamped labels |
-| Noir, detective | Manila folders, typed sheets | Typewriter text, red pencil circles, rubber stamps |
-| Horror | Stained cloth, rusted metal | Scratches, smears, torn tape |
+### Type
 
-Then:
-
-- Surfaces feel alive: procedural mottle, grain, stains and wear, never flat colour. They can carry meaning (paper
-  dirtier for older eras, metal more worn for older gear).
-- Marks are drawn in the medium: a hand-drawn ring for a choice, filled with a wash when it is the current one, a
-  light wash and a small grow on hover so it reads as clickable, faint and crossed out when locked. Damaged things are
-  crossed out in red. Icons are drawn with the same pen.
-- Controls are in the medium too: a switch becomes a drawn box with a tick in it; a short list of choices is written
-  out with the chosen word circled; a long list keeps its dropdown on a drawn line; keys sit in drawn boxes; a
-  feature toggle is a picture, faded and crossed out when off; a name field is the title on a drawn line.
-- Generic chips, pills, glossy plates, glows, gradients and metal coins on paper read as slop.
-
-### 5. Type
-
-- The game's display font, sentence case, no forced capitals or letter spacing.
-- One weight by default. Bold only where it carries the screen (names, prices, actions, numerals), and only through a
-  heavier preset of the font (Unity TextMeshPro: a material with `_FaceDilate` about 0.22, plus a drop-shadow variant
-  for light words on dark cards; `assets/unity/Editor/BoldFontPresets.cs`), never a synthetic bold style.
-- Inks: on a dark card a light ink (0.95, 0.915, 0.85) and a soft ink (0.78, 0.74, 0.67); a damaged red (0.96, 0.56,
-  0.46); a gold for "current" (0.98, 0.8, 0.42). On light surfaces use the theme's own ink, with its exact values
-  (`Color32`), or a polish pass that snaps colours will report changes on your screen.
-- Icons are tinted with the same ink as the words next to them.
+- MedievalSharp only, sentence case, no forced capitals, no em dashes, icons in `M_IconInk`.
+- One weight by default. Bold only where it carries the screen (names, prices, actions, numerals), and only through
+  the heavier presets `MedievalSharp-Regular SDF - Bold` and `- Bold Shadow` (`<Game>FontSetup.EnsureBoldMaterials`,
+  `_FaceDilate` 0.22), never TMP's Bold style: a polish test forbids it. Light words on dark cards take the
+  drop-shadow preset. On a dark card use light ink (0.95, 0.915, 0.85) and soft ink (0.78, 0.74, 0.67); on parchment
+  the skin's paper inks.
 
 ## Gotchas that cost time before
 
-- Restylers often style by name. Never give a new element a name the skin keys on (grep it first); expect a button
-  named "Delete" to be painted as the danger button, which is what a delete wants.
-- A polish pass may turn any plate with a row layout into a "quiet row" (no plate). Put a shelf's plate on a child of
-  its own.
-- A size fitter on a window with a background image asks the image too, and the window grows to the sprite's height.
-  Fit the window to its layout group alone.
-- A row layout gives cards different widths when their text differs. Use a fixed-cell justified grid.
-- Rendering a picture from the player's camera disturbs its temporal anti-aliasing history: render a hidden copy.
-- Capture tests should be skipped unless a flag file exists, rather than marked explicit: test filters often skip
-  explicit tests.
-- Never edit code while a test run is going (the editor recompiles under it), and never run two editor jobs at once.
-- Engine specifics (Unity's fake null, ScrollRect viewport resets, inactive prefab roots, shell quoting) are in
-  `references/unity-ugui.md`.
+- The skin applier styles by name: never name a new Image "Picture", "Swatch", "Locked", "Mark" or "ActiveBar"; a
+  button named "Delete" is painted as the danger (copper) button; buttons named Load, Save, Settings... get an icon.
+- The section 71 polish turns any Image on the plate sprite that has a HorizontalLayoutGroup into a quiet row (no
+  plate, a rule under it). Put a shelf's plate on a child of its own.
+- A ContentSizeFitter on a parchment window asks the Image too and sizes the window to the sprite (1194 tall). Use
+  `LayoutHeightFitter`, which asks the layout group alone.
+- A HorizontalLayoutGroup gives cards different widths when their text differs; use `JustifiedGrid` with a fixed cell.
+- ScrollRect "Auto Hide And Expand Viewport" resets the viewport rect at runtime and throws away an inset; use
+  "Auto Hide".
+- In editor code `GetComponent<T>() ?? Add...` is unsafe (Unity returns a fake null); use `TryGetComponent`.
+- `LoadPrefabContents` loads an inactive root as inactive: switch it on before measuring layout, or every size is 0.
+- Perl replacements: `$"` inside the replacement is a Perl variable (it ate a C# `$"..."` string); `s|..|..|` with
+  `\|\|` in the pattern matches at position 0 and inserts at the top of the file. Use another delimiter, or Edit.
+- `run_tests --filter` skips `[Explicit]` tests: guard a capture test with a flag file instead (`Temp/<What>Captures/
+  capture`, its text the file name prefix).
+- `eval_file` needs an absolute path. "Main thread operation timed out" means Unity is busy compiling: wait and retry.
+- Rendering a picture from the player's camera directly disturbs its anti-aliasing history: render a hidden copy.
+- Ink sprites live under `Assets/<Game>/UI/Paper/` (made by `LedgerPaperTextures`): `UiSkinApplier.IsInkMark` then
+  keeps the skin from painting them as plates and lets the polish keep their hover grow. Destroy `UIToggleSwitch` on
+  a toggle you redraw, or the skin paints a switch track on it again.
+- Write paper inks with the skin's exact values (`new Color32(0x3A, 0x26, 0x14, 0xFF)`, soft `0x5A4128`): rounded
+  floats like 0.227 get snapped by the polish's `ToPaper`, and the polish then reports changes on your prefab.
+- `install_twice.cs` takes the class in `__INSTALLER__` (`<Game>.EditorTools.XInstaller`), not the call.
+- `test_status` returns the last finished run until the new one completes: trust a result only when it names your
+  class (`run_playmode_tests.sh` waits for that).
 
 ## Files in this skill
 
-- `references/unity-ugui.md`: Unity uGUI and TextMeshPro, where the pattern was built. The installer skeleton, the
-  card and shelf recipe with real numbers, bold presets, marks drawn in code, a window that fits, the runtime view,
-  the test class with made-up data and a capture, and Unity gotchas. Read it before writing a Unity installer.
-- `references/other-engines.md`: how each piece maps to Unity UI Toolkit, Godot, Unreal UMG and web or canvas UI.
-- `assets/unity/`: drop-in code. Change the namespace to the project's.
-  - `JustifiedGrid.cs`: a GridLayoutGroup that shares leftover width between its cells.
-  - `LayoutHeightFitter.cs`: makes a window as tall as its layout group wants, ignoring its background image.
-  - `Editor/MarkTextures.cs`: procedural marks (pen strokes, rings, washes, crosses, boxes, ticks, loops, lines) and
-    a backdrop, written as sprites, remade in place keeping their GUIDs.
-  - `Editor/BoldFontPresets.cs`: makes the bold and bold-shadow material presets of a TextMeshPro font.
-- `scripts/unity/`: copy a script to a scratch folder, replace its `__PLACEHOLDERS__`, run it in the editor (the
-  `unity` CLI's `unity command eval_file --file <absolute path>`, a Unity MCP run-command tool, or paste it into an
-  editor menu item and ask the user to click it), then read the text file it writes.
+- `references/building-blocks.md`: the installer skeleton, the card and shelf recipe, the capture test template,
+  made-up data, and where each existing piece lives. Read it before writing the installer.
+- `scripts/`: copy a script to the session's scratchpad, replace its `__PLACEHOLDERS__`, run it with
+  `unity command eval_file --file <absolute path>`, then read the text file it writes.
   - `dump_prefab_tree.cs` (`__PREFAB__`, `__OUT__`): every child with its anchors, sprites, colours and fonts.
-  - `prefab_overrides.cs` (`__PREFAB__`, `__FOLDER__`, `__OUT__`): which prefabs nest it, and their overrides inside it.
+  - `prefab_overrides.cs` (`__GAME__`, `__PREFAB__`, `__OUT__`): which UI prefabs nest it, and their overrides inside it.
   - `install_twice.cs` (`__INSTALLER__`, `__OUT__`): runs an installer twice and records both reports.
-  - `restyle_dry_run.cs` (`__PREFAB__`, `__RESTYLE__`, `__OUT__`): runs a restyler on a loaded copy and lists what it
-    would change.
+  - `skin_dry_run.cs` (`__GAME__`, `__PREFAB__`, `__OUT__`): runs the skin painter on a loaded copy and lists what it would change.
   - `measure_layout.cs` (`__PREFAB__`, `__WINDOW__`, `__OUT__`): preferred and actual heights of a window's children.
-  - `run_playmode_tests.sh <TestClass>...`: runs PlayMode test classes one after another through the `unity` CLI and
-    prints pass counts and failures (set `UMGUI_TEST_NAMESPACE`; run it in the background).
-- `scripts/crop.ps1` (Windows) and `scripts/crop.py` (Pillow): crop and scale a region of a capture to look at
-  details.
+  - `TEST_NAMESPACE=<Game>.Tests run_playmode_tests.sh <TestClass>...`: runs PlayMode test classes one after another and prints pass counts and
+    failures (run it in the background).
+  - `crop.ps1`: crops a 4K capture to look at details (`powershell -NoProfile -ExecutionPolicy Bypass -File`).

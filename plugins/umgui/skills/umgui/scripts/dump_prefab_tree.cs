@@ -1,6 +1,6 @@
 // Dumps a prefab's tree: names, active state, anchors, pivot, position, size, components, Image sprites and colours,
 // TMP sizes, colours, materials, alignment and text, LayoutElement values. Replace __PREFAB__ (asset path, e.g.
-// Assets/UI/Prefabs/SaveSlotsPanel.prefab) and __OUT__ (absolute path of the text file to write), then run:
+// Assets/<Game>/UI/Prefabs/SaveSlotsPanel.prefab) and __OUT__ (absolute path of the text file to write), then run:
 //   unity command eval_file --file <absolute path of this copy>
 var path = "__PREFAB__";
 var root = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(path);

@@ -1,6 +1,6 @@
 {
   "name": "umgui",
-  "description": "UnslopMyGameUI: deslop a game's UI screens (HUD, inventory, shop, save slots, settings, menus). Fewer words, pictures and cards in justified grids, marks drawn in the game's own medium, only the actions that work, windows that fit, built as a repeatable in-place change with tests and before/after captures.",
+  "description": "UnslopMyGameUI: deslop a game's UI screens - fewer words, pictures and cards in justified grids on darker shelves, marks drawn in ink on living paper, bold presets, only the actions that work, windows that fit - built by an idempotent in-place installer with PlayMode tests and before/after captures.",
   "version": "1.0.0",
   "author": {
     "name": "Yassine Dridi"
@@ -8,5 +8,5 @@
   "homepage": "https://github.com/dridiyassin/UnslopMyGameUI",
   "repository": "https://github.com/dridiyassin/UnslopMyGameUI",
   "license": "MIT",
-  "keywords": ["game-ui", "ui", "deslop", "unslop", "unity", "ugui", "godot", "unreal", "design"]
+  "keywords": ["game-ui", "ui", "deslop", "unslop", "unity", "ugui"]
 }
