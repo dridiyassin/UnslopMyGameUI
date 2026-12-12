@@ -1,0 +1,22 @@
+{
+  "name": "unslop-my-game-ui",
+  "owner": {
+    "name": "Yassine Dridi"
+  },
+  "metadata": {
+    "description": "UnslopMyGameUI (UMGUI): a Claude Code skill that deslops game UI."
+  },
+  "plugins": [
+    {
+      "name": "umgui",
+      "source": "./plugins/umgui",
+      "description": "Deslop a game's UI screens: fewer words, pictures and cards in justified grids, marks drawn in the game's own medium, only the actions that work, windows that fit, with tests and before/after captures.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Yassine Dridi"
+      },
+      "category": "design",
+      "homepage": "https://github.com/dridiyassin/UnslopMyGameUI"
+    }
+  ]
+}
